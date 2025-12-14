@@ -5,7 +5,6 @@ class SunToyApi {
   static const String _baseUrl = "http://192.168.4.1";
   static const Duration _timeout = Duration(seconds: 5);
 
-  // Перевірка зв'язку
   static Future<bool> checkConnection() async {
     try {
       final res = await http.get(Uri.parse(_baseUrl)).timeout(const Duration(seconds: 2));
@@ -32,14 +31,12 @@ class SunToyApi {
     } catch (_) {}
   }
 
-  // Керування LED (r, g, b: 0-255)
   static Future<void> setLed(int r, int g, int b) async {
     try {
       await http.get(Uri.parse('$_baseUrl/led?r=$r&g=$g&b=$b')).timeout(_timeout);
     } catch (_) {}
   }
 
-  // Режим Bluetooth колонки
   static Future<bool> enableBtMode() async {
     try {
       final res = await http.post(Uri.parse('$_baseUrl/bt-mode')).timeout(_timeout);
@@ -49,7 +46,6 @@ class SunToyApi {
     }
   }
 
-  // OTA Оновлення
   static Future<bool> updateFirmware(String filePath) async {
     try {
       var request = http.MultipartRequest('POST', Uri.parse('$_baseUrl/update'));

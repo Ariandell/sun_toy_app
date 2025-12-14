@@ -18,15 +18,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  // Logic
   late AudioRecorder _recorder;
   late AudioPlayer _player;
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   Timer? _connectionTimer;
   Timer? _recordTimer;
-
-  // State
   String? _voicePath;
   String? _mixedPath;
   bool _isRecording = false;
@@ -35,10 +32,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _isConnected = false;
   int _recordDuration = 0;
   
-  // Settings
   double _volume = 14.0;
   
-  // --- МІКШЕР ---
   double _bgMusicVolume = 0.2; 
   double _voiceVolume = 1.0;   
   int _selectedBgIndex = 0;
@@ -57,7 +52,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _recorder = AudioRecorder();
     _player = AudioPlayer();
     
-    // Слухаємо завершення треку один раз при старті
     _player.onPlayerComplete.listen((_) {
       if(mounted) setState(() => _isPlaying = false);
     });
@@ -103,11 +97,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return "${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}";
   }
 
-  // --- LOGIC ---
 
   Future<void> _toggleRec() async {
     if (_isRecording) {
-      // STOP
       _recordTimer?.cancel();
       final path = await _recorder.stop();
       setState(() { 
@@ -117,7 +109,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       });
       _mixAudio(); 
     } else {
-      // START
       await _player.stop(); 
       setState(() {
         _isPlaying = false;
@@ -150,7 +141,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final outPath = '${dir.path}/mixed_out.wav';
       String voiceVolStr = _voiceVolume.toStringAsFixed(1);
       
-      // Сценарій 1: Тільки голос
       if (_selectedBgIndex == 0) {
         String cmd = "-y -i \"$_voicePath\" -filter:a \"volume=$voiceVolStr\" \"$outPath\"";
         
@@ -163,7 +153,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         });
         
       } else {
-        // Сценарій 2: Голос + Музика
         final bgFile = _backgrounds[_selectedBgIndex]['file']!;
         final bgPath = '${dir.path}/temp_bg.mp3';
         
@@ -193,16 +182,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  // === ВИПРАВЛЕНО ТУТ: ЛОГІКА PLAY / STOP ===
   Future<void> _playMixed() async {
     if (_mixedPath == null) return;
 
     if (_isPlaying) {
-      // Якщо грає - зупиняємо
       await _player.stop();
       setState(() => _isPlaying = false);
     } else {
-      // Якщо стоїть - граємо
       setState(() => _isPlaying = true);
       await _player.setSourceDeviceFile(_mixedPath!);
       await _player.resume();
@@ -216,7 +202,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       return;
     }
     
-    // Перед завантаженням зупиняємо плеєр на телефоні
     if (_isPlaying) {
       await _player.stop();
       setState(() => _isPlaying = false);
@@ -233,8 +218,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       setState(() => _isProcessing = false);
     }
   }
-
-  // --- UI HELPERS ---
 
   void _showLedControl() {
     showModalBottomSheet(
@@ -304,7 +287,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       body: Column(
         children: [
-          // STATUS
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -326,7 +308,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 children: [
                   const SizedBox(height: 30),
                   
-                  // RECORD BUTTON
                   GestureDetector(
                     onTap: _toggleRec,
                     child: AnimatedBuilder(
@@ -352,7 +333,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
                   const SizedBox(height: 30),
 
-                  // ACTIONS & MIXER
                   if (_voicePath != null && !_isRecording) ...[
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -367,7 +347,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const Center(child: Text("НАЛАШТУВАННЯ ЗАПИСУ", style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold))),
                           const SizedBox(height: 15),
                           
-                          // 1. Music Selection
                           SizedBox(
                             height: 70,
                             child: ListView.builder(
@@ -409,7 +388,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           
                           const SizedBox(height: 20),
                           
-                          // 2. Sliders
                           Row(
                             children: [
                               const Icon(Icons.mic, size: 18, color: Colors.grey),
@@ -447,7 +425,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
                           const Divider(height: 30),
 
-                          // 3. ACTIONS
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -474,7 +451,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
 
-          // BOTTOM: TOY CONTROLS
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
